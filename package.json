@@ -51,8 +51,8 @@
     "check": "pnpm lint && pnpm test:types && vitest run --coverage",
     "build": "tsdown",
     "release": "pnpm dlx changelogen@latest --release --push --publish",
-    "prepare": "simple-git-hooks",
-    "prepublishOnly": "pnpm run build"
+    "prepare": "simple-git-hooks 1>&2",
+    "prepack": "pnpm run build 1>&2"
   },
   "dependencies": {
     "@aws-lite/client": "^0.22.4",
