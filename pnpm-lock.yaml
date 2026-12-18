@@ -27,8 +27,8 @@ importers:
         specifier: ^4.13.27
         version: 4.13.27
       pmtiles:
-        specifier: ^3.2.1
-        version: 3.2.1
+        specifier: ^4.0.0
+        version: 4.5.0
       srvx:
         specifier: ^1.0.10
         version: 1.0.10
@@ -2146,6 +2146,9 @@ packages:
 
   pmtiles@3.2.1:
     resolution: {integrity: sha512-3R4fBwwoli5mw7a6t1IGwOtfmcSAODq6Okz0zkXhS1zi9sz1ssjjIfslwPvcWw5TNhdjNBUg9fgfPLeqZlH6ng==}
+
+  pmtiles@4.5.0:
+    resolution: {integrity: sha512-CBeD4SoUluFziGdy/8k7FOjQxQy486n+929W/tWophauvMICpkZ26vGBWhDt/6b1FZQWNaf4jFdT/5+q0Wii5w==}
 
   postcss-selector-parser@6.1.6:
     resolution: {integrity: sha512-BK87/Qgti3DIcgS2PaCVoteFIkjIFvCJBizZDIVSjdlFNg4Jv+SRqbN2JONb/qQUH4ZFqfXYF+izg15W2HVRvA==}
@@ -4901,6 +4904,10 @@ snapshots:
   pmtiles@3.2.1:
     dependencies:
       '@types/leaflet': 1.9.23
+      fflate: 0.8.4
+
+  pmtiles@4.5.0:
+    dependencies:
       fflate: 0.8.4
 
   postcss-selector-parser@6.1.6:
