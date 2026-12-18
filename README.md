@@ -1,49 +1,61 @@
 # hono-object-storage-pmtiles-server ![TypeScript heart icon](https://img.shields.io/badge/♡-%23007ACC.svg?logo=typescript&logoColor=white)
 
-**hono-object-storage-pmtiles-server** is an example repo for a tile server using [PMTiles](https://github.com/protomaps/PMTiles) and [Hono](https://honojs.dev/), with an object storage (a.k.a S3-compatible storage) provider.  
+Serve vector tiles from a private [PMTiles](https://github.com/protomaps/PMTiles) archive using [Hono](https://hono.dev/) and Tigris. The server reads ranges from object storage and keeps credentials out of the browser.
 
-While PMTiles support direct usage with range requests, a tile-server is necessary for security and performance like caching.
+## Run locally
 
-### Info & Bench
-This PMTiles server is also A LOT MORE faster, and efficient than [Martin tile server](https://github.com/maplibre/martin), though, because of the SDK (`aws-lite`) to interract with object storage provider (S3 / Tigris / R2), the base memory is a bit high, though, for environments like Cloudflare Workers and R2, you could use a custom PMTiles `Source` that could bypass the SDK.
+Use Node.js 22.12 or newer and the pnpm version in `package.json`. Set `TIGRIS_MAIN_KEY_ID` and `TIGRIS_MAIN_KEY_SECRET` in your environment using read-only credentials. Set `PMTILES_WORLD_BUCKET` to the bucket name and `PMTILES_WORLD_PATH` to the archive's object key.
 
-The comparison is also unfair for this server vs Martin, because for this server we fetch from the storage securely with tokens, while with Martin I set the bucket to public and let it directly connect to the storage url without signing overhead.
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+pnpm build
+node dist/index.mjs
+```
 
-Bench setup: one fly.io machine for each, size: shared 1x 512MB.
-Bench method: fetching random tiles from browser with caching disabled.
+## Tile requests
 
-Bench code snippets:
+`GET /world/:z/:x/:y` accepts integer XYZ coordinates at zoom 0 through 26. Both axes start at zero and must be less than 2 raised to the zoom level.
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Vector tile with a one-year immutable cache lifetime |
+| 204 | No tile at these coordinates |
+| 400 | Malformed or out-of-bounds coordinates |
+| 404 | Zoom outside the archive's range |
+
+Use a new URL when replacing an archive so cached tiles can expire independently.
+
+## Benchmarking
+
+Choose zoom levels covered by your archive. Use the same coordinates and storage access method across servers. Record missing tiles separately from successful reads.
+
 ```js
 async function fetchTile(domain, z, x, y) {
-  const url = `https://${domain}/world/${z}/${x}/${y}`
-  const startTime = performance.now() // Start time for the fetch  
-  const response = await fetch(url)
-  const endTime = performance.now() // End time for the fetch  
-
-  console.log(`Fetched tile at ${url} in ${(endTime - startTime).toFixed(2)} ms`)
+  const response = await fetch(`https://${domain}/world/${z}/${x}/${y}`, { cache: 'no-store' })
+  if (response.status !== 200 && response.status !== 204)
+    throw new Error(`Unexpected HTTP status ${response.status}`)
+  await response.arrayBuffer()
+  return response.status
 }
 
-async function fetchTiles(domain, numTiles) {
-  const promises = []
-  const overallStartTime = performance.now() // Start time for overall fetching  
+const z = 4
+const tiles = Array.from({ length: 500 }, () => [
+  z,
+  Math.floor(Math.random() * 2 ** z),
+  Math.floor(Math.random() * 2 ** z),
+])
 
-  for (let i = 0; i < numTiles; i++) {
-    const z = Math.floor(Math.random() * 5)
-    const x = Math.floor(Math.random() * 100)
-    const y = Math.floor(Math.random() * 100)
-    promises.push(fetchTile(domain, z, x, y))
-  }
-
-  await Promise.all(promises)
-  const overallEndTime = performance.now() // End time for overall fetching  
-  console.log(`Fetched ${numTiles} tiles in ${(overallEndTime - overallStartTime).toFixed(2)} ms`)
+async function benchmark(domain) {
+  const start = performance.now()
+  const statuses = await Promise.all(tiles.map(([z, x, y]) => fetchTile(domain, z, x, y)))
+  return { ms: performance.now() - start, missing: statuses.filter(status => status === 204).length }
 }
 ```
-```js
-// 10 batches of 500 parallel requests
-for (let i = 0; i < 10; i++)
-  await fetchTiles('machine.fly.dev', 500)
-```
+
+## Historical results
+
+The original test ran on a shared 1x Fly.io machine with 512 MB of RAM. It sampled coordinates up to 99 at zoom levels 0–4, so most requests were outside the tile grid. It also timed requests before reading the response bodies and used different storage credentials for each server. These numbers cannot establish relative tile throughput.
 
 Martin's results:
 ```

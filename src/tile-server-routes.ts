@@ -1,9 +1,9 @@
-import type { TypedResponse } from 'hono'
 import { ObjectStorageLiteSource } from '@namesmt/pmtiles-sources/sources/object-storage-lite'
 import { Hono } from 'hono'
 import { sha256 } from 'hono/utils/crypto'
 import { PMTiles, ResolvedValueCache, TileType } from 'pmtiles'
 import { env } from 'std-env'
+import { providersInit } from './providers'
 import { getTigrisMain } from './providers/storage/tigris-main'
 
 const worldCache = new ResolvedValueCache(25, undefined, undefined) // You should use SharedPromiseCache if possible
@@ -11,6 +11,15 @@ const worldCache = new ResolvedValueCache(25, undefined, undefined) // You shoul
 export const tileServerRoutes = new Hono()
   .get(
     '/world/:z/:x/:y',
+    async (c, next) => {
+      const { z, x, y } = c.req.param()
+      // PMTiles tile IDs fit in a safe integer through zoom 26.
+      if (![z, x, y].every(value => /^\d+$/.test(value)) || +z > 26 || +x >= 2 ** +z || +y >= 2 ** +z)
+        return c.text('Invalid tile coordinates', 400)
+
+      await next()
+    },
+    providersInit,
     async (c) => {
       const { z, x, y } = c.req.param()
 
@@ -28,7 +37,6 @@ export const tileServerRoutes = new Hono()
       if (header.tileType !== TileType.Mvt)
         return c.text('Source type is not vector', 500)
 
-      // Fail-fast if user requesting a zoom level that doesn't exists
       if (+z < header.minZoom || +z > header.maxZoom)
         return c.text('', 404)
 
@@ -36,12 +44,14 @@ export const tileServerRoutes = new Hono()
 
       // Return when tile is not found (empty)
       if (!tileResult)
-        return c.text('', 204)
+        return c.body(null, 204)
 
       // Set response headers and the vector tile data
       c.header('Content-Type', 'application/vnd.mapbox-vector-tile')
       c.header('Cache-Control', 'public, max-age=31536000, immutable') // Cache for a year :D
-      c.header('ETag', tileResult.etag || await sha256(tileResult.data) as string)
-      return c.body(tileResult.data, 200) as Response & TypedResponse<object, 200, 'buffer'>
+      const digest = await sha256(tileResult.data)
+      if (digest)
+        c.header('ETag', `"${digest}"`)
+      return c.body(tileResult.data, 200)
     },
   )

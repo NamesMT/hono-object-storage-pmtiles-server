@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [22.x]
+        node: [22.x, 24.x]
       fail-fast: false
     steps:
       - uses: actions/checkout@v4
@@ -25,4 +25,5 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
       - name: Lint & typecheck & test
-        run: pnpm lint && pnpm test:types && pnpm test
+        run: pnpm lint && pnpm test:types && pnpm exec vitest run
+      - run: pnpm build
