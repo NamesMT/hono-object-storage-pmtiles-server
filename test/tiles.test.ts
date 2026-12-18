@@ -43,7 +43,7 @@ it('skips tile reads outside the archive zoom range', async () => {
 it('returns an empty 204 for a missing tile', async () => {
   const read = mockArchive()
   const response = await app.request('/world/1/1/0')
-  expect(read).toHaveBeenCalledWith(1, 1, 0)
+  expect(read).toHaveBeenCalledWith(1, 1, 0, expect.any(AbortSignal))
   expect(response.status).toBe(204)
   expect(response.body).toBeNull()
 })
@@ -54,4 +54,25 @@ it('serves binary tiles with a quoted entity tag', async () => {
   expect(response.status).toBe(200)
   expect(response.headers.get('ETag')).toMatch(/^"[0-9a-f]{64}"$/)
   expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]))
+})
+
+it('revalidates tiles for strong, weak, list and wildcard validators', async () => {
+  mockArchive().mockResolvedValue({ data: new Uint8Array([1, 2, 3]).buffer })
+  const path = '/world/1/0/1'
+  const original = await app.request(path)
+  const tag = original.headers.get('etag')!
+  for (const validator of [tag, `W/${tag}`, `"other", W/${tag}`, '*']) {
+    const response = await app.request(path, { headers: { 'If-None-Match': validator } })
+    expect(response.status).toBe(304)
+    expect(response.body).toBeNull()
+    expect(response.headers.get('etag')).toBe(tag)
+    expect(response.headers.get('cache-control')).toBe(original.headers.get('cache-control'))
+  }
+  expect((await app.request(path, { headers: { 'If-None-Match': '"other"' } })).status).toBe(200)
+})
+
+it('keeps missing tiles empty on wildcard requests', async () => {
+  mockArchive()
+  const response = await app.request('/world/1/0/1', { headers: { 'If-None-Match': '*' } })
+  expect(response.status).toBe(204)
 })

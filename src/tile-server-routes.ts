@@ -40,18 +40,24 @@ export const tileServerRoutes = new Hono()
       if (+z < header.minZoom || +z > header.maxZoom)
         return c.text('', 404)
 
-      const tileResult = await worldPmtiles.getZxy(+z, +x, +y)
+      const tileResult = await worldPmtiles.getZxy(+z, +x, +y, c.req.raw.signal)
 
       // Return when tile is not found (empty)
       if (!tileResult)
         return c.body(null, 204)
 
       // Set response headers and the vector tile data
-      c.header('Content-Type', 'application/vnd.mapbox-vector-tile')
       c.header('Cache-Control', 'public, max-age=31536000, immutable') // Cache for a year :D
       const digest = await sha256(tileResult.data)
-      if (digest)
-        c.header('ETag', `"${digest}"`)
+      const tag = digest ? `"${digest}"` : undefined
+      if (tag)
+        c.header('ETag', tag)
+
+      const validator = c.req.header('If-None-Match')
+      if (validator === '*' || (tag && validator?.split(',').some(value => value.trim().replace(/^W\//, '') === tag)))
+        return c.body(null, 304)
+
+      c.header('Content-Type', 'application/vnd.mapbox-vector-tile')
       return c.body(tileResult.data, 200)
     },
   )

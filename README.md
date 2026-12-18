@@ -21,6 +21,7 @@ node dist/index.mjs
 | --- | --- |
 | 200 | Vector tile with a one-year immutable cache lifetime |
 | 204 | No tile at these coordinates |
+| 304 | Cached tile matches `If-None-Match`. The response retains its ETag and cache policy without sending the tile again. |
 | 400 | Malformed or out-of-bounds coordinates |
 | 404 | Zoom outside the archive's range |
 
