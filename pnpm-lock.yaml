@@ -21,8 +21,8 @@ importers:
         specifier: ^0.2.8
         version: 0.2.8
       '@namesmt/pmtiles-sources':
-        specifier: ^0.1.1
-        version: 0.1.1
+        specifier: ^0.1.2
+        version: 0.1.2
       hono:
         specifier: ^4.13.27
         version: 4.13.27
@@ -507,8 +507,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@namesmt/pmtiles-sources@0.1.1':
-    resolution: {integrity: sha512-/4Nj/n0WFvvsOKqZtQDhMGtHjE1JAq06ObmSTPrCXAKSjyMsBSIqGVx88xZYLCtnksgZvEq/g7wzU+RjpYyuJw==}
+  '@namesmt/pmtiles-sources@0.1.2':
+    resolution: {integrity: sha512-tRSui+B8cPgUMLCZKCaUoccPEYjzAi6Pj0Mivcp3MjuJL0KulYJBvhC4hFRb0viTf0MBcZFn7rKmhtr2TS+mpA==}
     engines: {node: '>=20.13.1'}
 
   '@namesmt/utils@0.5.21':
@@ -3132,7 +3132,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@namesmt/pmtiles-sources@0.1.1':
+  '@namesmt/pmtiles-sources@0.1.2':
     dependencies:
       '@aws-lite/s3-types': 0.2.8
       pmtiles: 3.2.1
