@@ -28,17 +28,20 @@ function makeArchive(tile: Uint8Array) {
 }
 
 const tile = new Uint8Array([26, 3, 1, 2, 3])
-const archive = makeArchive(tile)
+let archive = makeArchive(tile)
+let etag = '"archive"'
 const ranges: string[] = []
 const server = createServer((req, res) => {
   const [, start, end] = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range!)!
   const body = archive.subarray(+start, +end + 1)
   ranges.push(req.headers.range!)
+  if (req.headers['if-match'] && req.headers['if-match'] !== etag)
+    return res.writeHead(412).end()
   res.writeHead(206, {
     'Content-Type': 'application/octet-stream',
     'Content-Length': body.byteLength,
     'Content-Range': `bytes ${start}-${+start + body.byteLength - 1}/${archive.byteLength}`,
-    'ETag': '"archive"',
+    'ETag': etag,
   }).end(body)
 })
 
@@ -65,4 +68,14 @@ it('serves a small tile read from object storage', async () => {
   expect(response.status).toBe(200)
   expect(new Uint8Array(await response.arrayBuffer())).toEqual(tile)
   expect(ranges).toEqual(['bytes=0-16383', `bytes=${archive.byteLength - tile.byteLength}-${archive.byteLength - 1}`])
+})
+
+it('serves the new tile after the archive is replaced', async () => {
+  const replaced = new Uint8Array([26, 4, 9, 8, 7, 6])
+  archive = makeArchive(replaced)
+  etag = '"replaced"'
+
+  const response = await app.request('/world/0/0/0')
+  expect(response.status).toBe(200)
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(replaced)
 })

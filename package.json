@@ -58,9 +58,9 @@
     "@aws-lite/client": "^0.22.4",
     "@aws-lite/s3": "^0.2.7",
     "@aws-lite/s3-types": "^0.2.8",
-    "@namesmt/pmtiles-sources": "^0.1.2",
+    "@namesmt/pmtiles-sources": "^0.2.0",
     "hono": "^4.13.27",
-    "pmtiles": "^3.2.1",
+    "pmtiles": "^4.0.0",
     "srvx": "^1.0.10",
     "std-env": "^3.10.0"
   },
