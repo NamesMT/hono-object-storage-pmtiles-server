@@ -21,14 +21,14 @@ importers:
         specifier: ^0.2.8
         version: 0.2.8
       '@namesmt/pmtiles-sources':
-        specifier: ^0.1.2
-        version: 0.1.2
+        specifier: ^0.2.0
+        version: 0.2.0(pmtiles@4.5.0)
       hono:
         specifier: ^4.13.27
         version: 4.13.27
       pmtiles:
-        specifier: ^3.2.1
-        version: 3.2.1
+        specifier: ^4.0.0
+        version: 4.5.0
       srvx:
         specifier: ^1.0.10
         version: 1.0.10
@@ -507,9 +507,11 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@namesmt/pmtiles-sources@0.1.2':
-    resolution: {integrity: sha512-tRSui+B8cPgUMLCZKCaUoccPEYjzAi6Pj0Mivcp3MjuJL0KulYJBvhC4hFRb0viTf0MBcZFn7rKmhtr2TS+mpA==}
+  '@namesmt/pmtiles-sources@0.2.0':
+    resolution: {integrity: sha512-AMzKfcBMbUzEmoTHS3Z1OzJ6M/gCOufEsyz5ceZQQw+D5fJwHsPNzMxPidKIJQJyU34Me9hr804QQYR9GFP7dg==}
     engines: {node: '>=20.13.1'}
+    peerDependencies:
+      pmtiles: ^3.0.0 || ^4.0.0
 
   '@namesmt/utils@0.5.21':
     resolution: {integrity: sha512-NGter5A6SAQVsRzbt13Dmfoy+eXgDeYwbfZ9WHOTcMReqaLJ8K05GCkwlg2QKTgvga/zd5dK/qKelPHavBz/pg==}
@@ -672,14 +674,8 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@types/geojson@7946.0.16':
-    resolution: {integrity: sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg==}
-
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
-
-  '@types/leaflet@1.9.23':
-    resolution: {integrity: sha512-rpvCoR7fQ2I4tFGIDjuyRAXl25e9YiJ9eE7AdJY5aJF8tkgg4ph3fRb9zafM6ZB1YO5LYziZQwh/vW3IOat/+Q==}
 
   '@types/mdast@4.0.4':
     resolution: {integrity: sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==}
@@ -2144,8 +2140,8 @@ packages:
     resolution: {integrity: sha512-Nc3IT5yHzflTfbjgqWcCPpo7DaKy4FnpB0l/zCAW0Tc7jxAiuqSxHasntB3D7887LSrA93kDJ9IXovxJYxyLCA==}
     engines: {node: '>=4'}
 
-  pmtiles@3.2.1:
-    resolution: {integrity: sha512-3R4fBwwoli5mw7a6t1IGwOtfmcSAODq6Okz0zkXhS1zi9sz1ssjjIfslwPvcWw5TNhdjNBUg9fgfPLeqZlH6ng==}
+  pmtiles@4.5.0:
+    resolution: {integrity: sha512-CBeD4SoUluFziGdy/8k7FOjQxQy486n+929W/tWophauvMICpkZ26vGBWhDt/6b1FZQWNaf4jFdT/5+q0Wii5w==}
 
   postcss-selector-parser@6.1.6:
     resolution: {integrity: sha512-BK87/Qgti3DIcgS2PaCVoteFIkjIFvCJBizZDIVSjdlFNg4Jv+SRqbN2JONb/qQUH4ZFqfXYF+izg15W2HVRvA==}
@@ -3132,10 +3128,9 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@namesmt/pmtiles-sources@0.1.2':
+  '@namesmt/pmtiles-sources@0.2.0(pmtiles@4.5.0)':
     dependencies:
-      '@aws-lite/s3-types': 0.2.8
-      pmtiles: 3.2.1
+      pmtiles: 4.5.0
 
   '@namesmt/utils@0.5.21':
     dependencies:
@@ -3266,13 +3261,7 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@types/geojson@7946.0.16': {}
-
   '@types/json-schema@7.0.15': {}
-
-  '@types/leaflet@1.9.23':
-    dependencies:
-      '@types/geojson': 7946.0.16
 
   '@types/mdast@4.0.4':
     dependencies:
@@ -4898,9 +4887,8 @@ snapshots:
 
   pluralize@8.0.0: {}
 
-  pmtiles@3.2.1:
+  pmtiles@4.5.0:
     dependencies:
-      '@types/leaflet': 1.9.23
       fflate: 0.8.4
 
   postcss-selector-parser@6.1.6:
